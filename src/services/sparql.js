@@ -204,7 +204,6 @@ export const sparql = createApi({
       transformResponse: response =>
         response.results.bindings.map(e => ({
           iri: e.project.value,
-          annotations: Number(e.annotations.value),
           contributor: e.contributor.value,
           label: e.label?.value || e.content?.value || 'Untitled project',
         })),
@@ -224,7 +223,6 @@ export const sparql = createApi({
       transformResponse: response =>
         response.results.bindings.map(e => ({
           iri: e.project.value,
-          annotations: Number(e.annotations.value),
           label: e.label.value,
           scoreIri: e.scoreIri.value.split('#').shift(),
         })),
@@ -237,7 +235,6 @@ export const sparql = createApi({
       transformResponse: response =>
         response.results.bindings.map(e => ({
           iri: e.project.value,
-          annotations: Number(e.annotations.value),
           label: e.label.value,
           scoreIri: e.scoreIri.value.split('#').shift(),
         })),

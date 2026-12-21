@@ -38,25 +38,22 @@ export const SharedProjects = ({ userId, scores }) => {
               disablePadding
               dense
               secondaryAction={
-                <>
-                  <Chip
-                    size="small"
-                    label={project.annotations === 1 ? 'One selection' : `${project.annotations} selections`}
-                    sx={{ marginLeft: 1 }}
-                  />
-                  <IconButton size="small" onClick={() => removeProject(project.iri)}>
-                    <Delete />
-                  </IconButton>
-                </>
+                <IconButton size="small" onClick={() => removeProject(project.iri)}>
+                  <Delete />
+                </IconButton>
               }
             >
               <ListItemButton onClick={() => navigate(`/project/${getUuid(project.iri)}`)} disabled={isLoading}>
                 <ListItemIcon>
                   <TextSnippet />
-                  <Chip size="small" label={project.label} sx={{ marginX: 1 }} />
                 </ListItemIcon>
                 <ListItemText
-                  primary={scores.find(e => e.meiUrl === project.scoreIri)?.scoreTitle}
+                  primary={
+                    <>
+                      {scores.find(e => e.meiUrl === project.scoreIri)?.scoreTitle}
+                      <Chip size="small" label={project.label} sx={{ marginLeft: 1 }} />
+                    </>
+                  }
                   secondary={scores.find(e => e.meiUrl === project.scoreIri)?.scoreComposer}
                 />
               </ListItemButton>

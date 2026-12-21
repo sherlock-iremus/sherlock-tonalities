@@ -291,25 +291,35 @@ WHERE {
 export const getProjects = ({ scoreIri, userId }) => `
 PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
 PREFIX sherlock: <http://data-iremus.huma-num.fr/ns/sherlock#>
-SELECT ?project (COUNT(?annotation) AS ?annotations) 
-       (SAMPLE(?projectLabel) AS ?label) 
-       (SAMPLE(?projectContributor) AS ?contributor) 
+PREFIX dcterms: <http://purl.org/dc/terms/>
+
+SELECT ?project
+       (SAMPLE(?projectLabel) AS ?label)
+       (SAMPLE(?projectContributor) AS ?contributor)
        (SAMPLE(?projectContent) AS ?content)
 FROM <http://data-iremus.huma-num.fr/graph/tonalities-contributions>
-WHERE { 
-    ?annotation sherlock:has_document_context <${scoreIri}> .
-    ?project crm:P9_consists_of ?annotation .
-    ?annotation crm:P177_assigned_property_of_type crm:P67_refers_to.
-    ?project crm:P1_is_identified_by ?projectLabel .
-    ?project crm:P14_carried_out_by ?projectContributor .
-    ?project sherlock:has_privacy_type ?type .
+WHERE {
+    ?annotation sherlock:has_document_context <${scoreIri}> ;
+                crm:P177_assigned_property_of_type crm:P67_refers_to .
 
-    FILTER(
-      (?projectContributor = <${userId}>) ||
-      (?type = <${PUBLISHED_PROJECT}>)
+    ?project crm:P9_consists_of ?annotation ;
+             crm:P1_is_identified_by ?projectLabel ;
+             crm:P14_carried_out_by ?projectContributor ;
+             sherlock:has_privacy_type ?type .
+
+    FILTER (
+        ?projectContributor = <${userId}> ||
+        ?type = <${PUBLISHED_PROJECT}> ||
+        EXISTS {
+            ?project crm:P9_consists_of ?userContribution .
+            ?userContribution dcterms:creator <${userId}> ;
+                              crm:P177_assigned_property_of_type crm:P67_refers_to .
+        }
     )
 
-    OPTIONAL { ?projectLabel crm:P190_has_symbolic_content ?projectContent } .
+    OPTIONAL {
+        ?projectLabel crm:P190_has_symbolic_content ?projectContent
+    }
 }
 GROUP BY ?project
 `
@@ -317,36 +327,46 @@ GROUP BY ?project
 export const getPersonalProjects = userIri => `
 PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
 PREFIX sherlock: <http://data-iremus.huma-num.fr/ns/sherlock#>
-SELECT ?project (COUNT(?annotation) AS ?annotations) (SAMPLE(?name) AS ?label) (SAMPLE(?score) AS ?scoreIri)
+
+SELECT ?project
+       (SAMPLE(?name) AS ?label)
+       (SAMPLE(?score) AS ?scoreIri)
 FROM <http://data-iremus.huma-num.fr/graph/tonalities-contributions>
-WHERE { 
-    ?project crm:P14_carried_out_by <${userIri}>.
-    ?project crm:P1_is_identified_by ?name.
-    ?project crm:P9_consists_of ?annotation.
-    ?annotation crm:P177_assigned_property_of_type crm:P67_refers_to.
-    ?annotation sherlock:has_document_context ?score.
- }
- GROUP BY ?project
+WHERE {
+    ?project a crm:E7_Activity ;
+             crm:P14_carried_out_by <${userIri}> ;
+             crm:P1_is_identified_by ?name ;
+             sherlock:has_privacy_type ?privacyType ;
+             crm:P9_consists_of ?annotation .
+
+    ?annotation crm:P177_assigned_property_of_type crm:P67_refers_to ;
+                sherlock:has_document_context ?score .
+}
+GROUP BY ?project
 `
 
 export const getSharedProjects = userIri => `
 PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
 PREFIX sherlock: <http://data-iremus.huma-num.fr/ns/sherlock#>
 PREFIX dcterms: <http://purl.org/dc/terms/>
+
 SELECT ?project
-       (COUNT(?annotation) AS ?annotations)
        (SAMPLE(?name) AS ?label)
        (SAMPLE(?score) AS ?scoreIri)
 FROM <http://data-iremus.huma-num.fr/graph/tonalities-contributions>
 WHERE {
-    ?project crm:P9_consists_of ?annotation.
-    ?annotation a crm:E13_Attribute_Assignment.
-    ?annotation dcterms:creator <${userIri}>.
-    ?project crm:P1_is_identified_by ?name.
-    ?annotation crm:P177_assigned_property_of_type crm:P67_refers_to.
-    ?annotation sherlock:has_document_context ?score.
+    ?project a crm:E7_Activity ;
+             crm:P1_is_identified_by ?name ;
+             sherlock:has_privacy_type ?privacyType .
+
+    ?annotation dcterms:creator <${userIri}> ;
+                crm:P177_assigned_property_of_type crm:P67_refers_to ;
+                sherlock:has_document_context ?score .
+
+    ?project crm:P9_consists_of ?annotation .
+
     FILTER NOT EXISTS {
-        ?project crm:P14_carried_out_by <${userIri}>.
+        ?project crm:P14_carried_out_by <${userIri}> .
     }
 }
 GROUP BY ?project

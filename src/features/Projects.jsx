@@ -1,5 +1,6 @@
 import {
   Button,
+  Chip,
   CircularProgress,
   List,
   ListItem,
@@ -16,7 +17,7 @@ import { useNavigate } from 'react-router-dom'
 import { ContributorItem } from './items/ContributorItem'
 import { useGetUserIdQuery } from '../services/service'
 
-export const Projects = ({ meiUrl, setIsOpen }) => {
+export const Projects = ({ meiUrl, setIsOpen, selectedScore }) => {
   const { data: userId } = useGetUserIdQuery()
   const { data: projects, isLoading } = useGetProjectsQuery(
     { scoreIri: meiUrl, userId: getIri(userId) },
@@ -38,8 +39,13 @@ export const Projects = ({ meiUrl, setIsOpen }) => {
                 <TextSnippet />
               </ListItemIcon>
               <ListItemText
-                primary={project.label}
-                secondary={project.annotations === 1 ? 'One selection' : `${project.annotations} selections`}
+                primary={
+                  <>
+                    {selectedScore?.scoreTitle}
+                    <Chip size="small" label={project.label} sx={{ marginLeft: 1 }} />
+                  </>
+                }
+                secondary={selectedScore?.scoreComposer}
               />
             </ListItemButton>
           </ListItem>

@@ -42,6 +42,7 @@ export const Landing = () => {
   const [scores, setScores] = useState([])
   const [isOpen, setIsOpen] = useState(false)
   const [selectedScoreId, setSelectedScoreId] = useState('')
+  const [selectedScore, setSelectedScore] = useState(null)
   const [filter, setFilter] = useState('')
   const [selectedComposers, setSelectedComposers] = useState([])
   const { data: userId } = useGetUserIdQuery()
@@ -83,13 +84,14 @@ export const Landing = () => {
     fetchScores()
   }, [])
 
+  useEffect(() => {
+    setSelectedScore(scores.find(e => e.meiUrl === selectedScoreId))
+  }, [selectedScoreId])
+
   return (
     <Stack height="100vh" justifyContent="space-between" alignItems="center" bgcolor="secondary.light">
       <GlobalStatsModal isOpen={isStatsOpen} onClose={() => setIsStatsOpen(false)} />
-      <NewProject
-        {...{ isOpen, score: scores.find(e => e.meiUrl === selectedScoreId) }}
-        onClose={() => setIsOpen(false)}
-      />
+      <NewProject {...{ isOpen, score: selectedScore }} onClose={() => setIsOpen(false)} />
       <Stack alignSelf="stretch" direction="row" padding={2} justifyContent="space-between" alignItems="center">
         <img src={PolifoniaLogo} width="100px" />
         <Stack direction="row" spacing={1} alignItems="center">
@@ -192,7 +194,7 @@ export const Landing = () => {
                   <Stack flex={1}>
                     <Stack direction="row" justifyContent="space-between" alignItems="center" pr={0.5}>
                       <ListSubheader sx={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
-                        {`Analytical projects for ${scores.find(e => e.meiUrl === selectedScoreId).scoreTitle}`}
+                        {`Analytical projects for ${selectedScore?.scoreTitle}`}
                       </ListSubheader>
                       <Stack>
                         <Tooltip title="Create new analytical project" onClick={() => setIsOpen(true)}>
@@ -202,7 +204,11 @@ export const Landing = () => {
                         </Tooltip>
                       </Stack>
                     </Stack>
-                    <Projects meiUrl={selectedScoreId} setIsOpen={() => setIsOpen(true)} />
+                    <Projects
+                      meiUrl={selectedScoreId}
+                      setIsOpen={() => setIsOpen(true)}
+                      selectedScore={selectedScore}
+                    />
                   </Stack>
                 ) : (
                   <Stack flex={1} justifyContent="center" alignItems="center" p={2}>
