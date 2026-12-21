@@ -1,5 +1,5 @@
 import {
-  CircularProgress,
+  Chip,
   IconButton,
   List,
   ListItem,
@@ -16,7 +16,7 @@ import { getIri, getUuid } from '../utils'
 import { useNavigate } from 'react-router-dom'
 import { useDeleteAnalyticalProjectMutation } from '../services/service'
 
-export const PersonalProjects = ({ userId }) => {
+export const PersonalProjects = ({ userId, scores }) => {
   const { data: projects, refetch } = useGetPersonalProjectsQuery(getIri(userId))
   const navigate = useNavigate()
   const [deleteAnalyticalProject, { isLoading }] = useDeleteAnalyticalProjectMutation()
@@ -25,6 +25,7 @@ export const PersonalProjects = ({ userId }) => {
     await deleteAnalyticalProject(getUuid(projectIri))
     refetch()
   }
+  console.log('projects', projects)
 
   return (
     <Stack flex={1} minHeight={0}>
@@ -35,19 +36,28 @@ export const PersonalProjects = ({ userId }) => {
             <ListItem
               key={project.iri}
               disablePadding
+              dense
               secondaryAction={
-                <IconButton size="small" onClick={() => removeProject(project.iri)}>
-                  <Delete />
-                </IconButton>
+                <>
+                  <Chip
+                    size="small"
+                    label={project.annotations === 1 ? 'One selection' : `${project.annotations} selections`}
+                    sx={{ marginLeft: 1 }}
+                  />
+                  <IconButton size="small" onClick={() => removeProject(project.iri)}>
+                    <Delete />
+                  </IconButton>
+                </>
               }
             >
               <ListItemButton onClick={() => navigate(`/project/${getUuid(project.iri)}`)} disabled={isLoading}>
                 <ListItemIcon>
                   <TextSnippet />
+                  <Chip size="small" label={project.label} sx={{ marginX: 1 }} />
                 </ListItemIcon>
                 <ListItemText
-                  primary={project.label}
-                  secondary={project.annotations === 1 ? 'One selection' : `${project.annotations} selections`}
+                  primary={scores.find(e => e.meiUrl === project.scoreIri)?.scoreTitle}
+                  secondary={scores.find(e => e.meiUrl === project.scoreIri)?.scoreComposer}
                 />
               </ListItemButton>
             </ListItem>

@@ -1,4 +1,5 @@
 import {
+  Chip,
   CircularProgress,
   IconButton,
   List,
@@ -16,7 +17,7 @@ import { getIri, getUuid } from '../utils'
 import { useNavigate } from 'react-router-dom'
 import { useDeleteAnalyticalProjectMutation } from '../services/service'
 
-export const SharedProjects = ({ userId }) => {
+export const SharedProjects = ({ userId, scores }) => {
   const { data: projects, refetch } = useGetSharedProjectsQuery(getIri(userId))
   const navigate = useNavigate()
   const [deleteAnalyticalProject, { isLoading }] = useDeleteAnalyticalProjectMutation()
@@ -35,19 +36,28 @@ export const SharedProjects = ({ userId }) => {
             <ListItem
               key={project.iri}
               disablePadding
+              dense
               secondaryAction={
-                <IconButton size="small" onClick={() => removeProject(project.iri)}>
-                  <Delete />
-                </IconButton>
+                <>
+                  <Chip
+                    size="small"
+                    label={project.annotations === 1 ? 'One selection' : `${project.annotations} selections`}
+                    sx={{ marginLeft: 1 }}
+                  />
+                  <IconButton size="small" onClick={() => removeProject(project.iri)}>
+                    <Delete />
+                  </IconButton>
+                </>
               }
             >
               <ListItemButton onClick={() => navigate(`/project/${getUuid(project.iri)}`)} disabled={isLoading}>
                 <ListItemIcon>
                   <TextSnippet />
+                  <Chip size="small" label={project.label} sx={{ marginX: 1 }} />
                 </ListItemIcon>
                 <ListItemText
-                  primary={project.label}
-                  secondary={project.annotations === 1 ? 'One selection' : `${project.annotations} selections`}
+                  primary={scores.find(e => e.meiUrl === project.scoreIri)?.scoreTitle}
+                  secondary={scores.find(e => e.meiUrl === project.scoreIri)?.scoreComposer}
                 />
               </ListItemButton>
             </ListItem>
@@ -56,7 +66,8 @@ export const SharedProjects = ({ userId }) => {
       ) : (
         <Stack flex={1} justifyContent="center" alignItems="center" padding={2} spacing={2}>
           <Typography textAlign="center" color="text.secondary" fontSize={14}>
-            You haven't contributed to any external project yet ! Ask your collaborators to share their analytical projects URL with you.
+            You haven't contributed to any external project yet ! Ask your collaborators to share their analytical
+            projects URL with you.
           </Typography>
         </Stack>
       )}

@@ -185,9 +185,9 @@ export const Landing = () => {
               <Divider orientation="vertical" />
               <Stack flex={1} minWidth={0}>
                 {isRecentOpen ? (
-                  <PersonalProjects userId={userId} />
+                  <PersonalProjects {...{ userId, scores }} />
                 ) : isSharedProjectsOpen ? (
-                  <SharedProjects userId={userId} />
+                  <SharedProjects {...{ userId, scores }} />
                 ) : isScoreSelected ? (
                   <Stack flex={1}>
                     <Stack direction="row" justifyContent="space-between" alignItems="center" pr={0.5}>
