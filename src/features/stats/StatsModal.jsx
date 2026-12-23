@@ -310,7 +310,7 @@ export const StatsModal = ({ isOpen, onClose, projectIri, scoreTitle }) => {
               </Alert>
             )}
 
-            <Stack spacing={2}>
+            <Stack spacing={2} mt={1}>
               <Stack component="section" spacing={2}>
                 <SectionHeading
                   title="Contribution summary"
