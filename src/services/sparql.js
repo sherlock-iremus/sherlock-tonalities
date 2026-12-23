@@ -7,7 +7,7 @@ import {
   exportProjectToMeta,
   getAnalyticalProject,
   getAnnotationCounts,
-  getGlobalAnnotationCounts,
+  getGlobalStats,
   getAnnotations,
   getAssignments,
   getContributor,
@@ -130,21 +130,23 @@ export const sparql = createApi({
         }
       },
     }),
-    getGlobalAnnotationCounts: builder.query({
+    getGlobalStats: builder.query({
       query: () => ({
         method: 'POST',
-        body: new URLSearchParams({ query: getGlobalAnnotationCounts() }),
+        body: new URLSearchParams({ query: getGlobalStats() }),
       }),
-      transformResponse: ({
-        results: {
-          bindings: [{ projects, annotations, comments, concepts }],
-        },
-      }) => ({
-        projects: Number(projects.value),
-        annotations: Number(annotations.value),
-        comments: Number(comments.value),
-        concepts: Number(concepts.value),
-      }),
+      transformResponse: response => {
+        const [binding = {}] = response?.results?.bindings ?? []
+        const assignments = toNumber(binding.assignments)
+        const comments = toNumber(binding.comments)
+        return {
+          projects: toNumber(binding.projects),
+          annotations: toNumber(binding.annotations),
+          contributors: toNumber(binding.contributors),
+          comments,
+          concepts: Math.max(0, assignments - comments),
+        }
+      },
     }),
     getProjectStats: builder.query({
       query: projectIri => ({
@@ -303,7 +305,7 @@ export const {
   useGetIncomingAnnotationQuery,
   useGetFlatAnnotationsQuery,
   useGetAnnotationCountsQuery,
-  useGetGlobalAnnotationCountsQuery,
+  useGetGlobalStatsQuery,
   useGetProjectStatsQuery,
   useGetSharedProjectsQuery,
   useGetConceptUsageStatsQuery,

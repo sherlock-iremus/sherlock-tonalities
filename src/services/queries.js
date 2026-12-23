@@ -1,7 +1,12 @@
-export const getGlobalAnnotationCounts = () => `
+// Keep each subquery on a single indexed predicate. In particular, avoid joining
+// every assignment to both its type and value: that join takes ~35s globally.
+// Comment assignments are identified by starting from the small literal set,
+// and concept occurrences are the remaining P2 assignments.
+export const getGlobalStats = () => `
 PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
 
-SELECT ?projects ?annotations ?comments ?concepts
+SELECT ?projects ?annotations ?assignments ?comments ?contributors
 FROM <http://data-iremus.huma-num.fr/graph/tonalities-contributions>
 WHERE {
   {
@@ -15,13 +20,27 @@ WHERE {
   }
 
   {
-    SELECT
-      (SUM(IF(isLiteral(?value), 1, 0)) AS ?comments)
-      (SUM(IF(isIRI(?value), 1, 0)) AS ?concepts)
+    SELECT (COUNT(*) AS ?assignments)
+    WHERE { ?assignment crm:P177_assigned_property_of_type crm:P2_has_type . }
+  }
+
+  {
+    SELECT (COUNT(*) AS ?comments)
     WHERE {
-      ?comment crm:P177_assigned_property_of_type crm:P2_has_type ;
-               crm:P141_assigned ?value .
+      {
+        SELECT ?assignment
+        WHERE {
+          ?assignment crm:P141_assigned ?value .
+          FILTER(isLiteral(?value))
+        }
+      }
+      ?assignment crm:P177_assigned_property_of_type crm:P2_has_type .
     }
+  }
+
+  {
+    SELECT (COUNT(DISTINCT ?contributor) AS ?contributors)
+    WHERE { ?assignment dcterms:creator ?contributor . }
   }
 }
 `
