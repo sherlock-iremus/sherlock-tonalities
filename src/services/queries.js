@@ -60,6 +60,21 @@ WHERE {
 }
 `
 
+export const getConceptUsageStats = projectIri => `
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+
+SELECT ?conceptIRI (COUNT(*) AS ?count)
+FROM <http://data-iremus.huma-num.fr/graph/tonalities-contributions>
+WHERE {
+  <${projectIri}> crm:P9_consists_of ?concept .
+  ?concept crm:P177_assigned_property_of_type crm:P2_has_type .
+  ?concept crm:P141_assigned ?conceptIRI .
+  FILTER(isIRI(?conceptIRI))
+}
+GROUP BY ?conceptIRI
+ORDER BY DESC(?count)
+`
+
 export const getAnnotationCounts = projectIri => `
 PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
 SELECT (?rootCount - ?subCount AS ?rootAnnotationsCount) (?subCount AS ?subAnnotationsCount)

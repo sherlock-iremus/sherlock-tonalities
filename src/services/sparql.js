@@ -19,6 +19,7 @@ import {
   getScoreUrl,
   getProjectStats,
   getSharedProjects,
+  getConceptUsageStats,
 } from './queries'
 
 const SPARQL_ENDPOINT = import.meta.env.DEV ? 'http://localhost:3030/iremus' : 'https://data-iremus.huma-num.fr/sparql'
@@ -157,6 +158,17 @@ export const sparql = createApi({
         concepts: Number(concepts.value),
       }),
     }),
+    getConceptUsageStats: builder.query({
+      query: projectIri => ({
+        method: 'POST',
+        body: new URLSearchParams({ query: getConceptUsageStats(projectIri) }),
+      }),
+      transformResponse: response =>
+        response.results.bindings.map(({ conceptIRI, count }) => ({
+          conceptIRI: conceptIRI.value,
+          count: Number(count.value),
+        })),
+    }),
     getFlatAnnotations: builder.query({
       query: projectIri => ({
         method: 'POST',
@@ -261,4 +273,5 @@ export const {
   useGetGlobalAnnotationCountsQuery,
   useGetProjectStatsQuery,
   useGetSharedProjectsQuery,
+  useGetConceptUsageStatsQuery,
 } = sparql
