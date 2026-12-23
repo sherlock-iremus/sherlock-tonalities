@@ -186,12 +186,17 @@ export const getHierarchySlices = (annotationCounts = {}) => {
 export const getContributorLabel = (contributor, contributorIri = '') =>
   contributor?.name || `Contributor ${String(contributorIri || '').split('/').pop().slice(0, 6)}`
 
-export const STATS_CSV_HEADERS = ['Section', 'Item', 'Detail', 'Identifier', 'Metric', 'Value', 'Share (%)']
-
-const toCsvNumber = value => {
-  const number = Number(value)
-  return Number.isFinite(number) ? number : 0
-}
+export const STATS_CSV_HEADERS = [
+  'category',
+  'id',
+  'label',
+  'selections',
+  'comments',
+  'concepts',
+  'concept_uses',
+  'distinct_concepts',
+  'share_pct',
+]
 
 const escapeCsvCell = value => {
   if (value === null || value === undefined) return ''
@@ -200,14 +205,14 @@ const escapeCsvCell = value => {
 }
 
 /**
- * Build a rectangular, spreadsheet-friendly export of every statistic shown
- * in the project stats modal. Each row contains one metric so numeric values
- * remain numbers when the CSV is opened in a spreadsheet application.
+ * Build a compact table with one row per project, contributor, model, concept
+ * or annotated selection. Identifiers stay as full IRIs and category values
+ * use lowercase snake_case so the export is easy to filter and join.
  */
 export const buildStatsCsv = ({
+  projectIri = '',
   metrics = [],
   contributorStats = [],
-  contributorNames = new Map(),
   modelUsage = [],
   conceptUsage = [],
   models = [],
@@ -215,70 +220,76 @@ export const buildStatsCsv = ({
   entityStats = [],
 } = {}) => {
   const rows = []
-  const addRow = (section, item, detail, identifier, metric, value, share = '') => {
-    rows.push([section, item, detail, identifier, metric, toCsvNumber(value), share])
-  }
+  const metricValue = key => metrics.find(metric => metric.key === key)?.value ?? ''
 
-  metrics.forEach(metric => {
-    addRow('Contribution summary', metric.label, '', '', 'Count', metric.value)
-  })
+  rows.push([
+    'project',
+    projectIri,
+    '',
+    metricValue('selections'),
+    metricValue('comments'),
+    metricValue('concepts'),
+    '',
+    '',
+    '',
+  ])
 
   contributorStats.forEach(row => {
-    const name = contributorNames.get(row.contributor) || getContributorLabel(null, row.contributor)
-    addRow('Activity by contributor', name, '', row.contributor, 'Selections', row.selections)
-    addRow('Activity by contributor', name, '', row.contributor, 'Comments', row.comments)
-    addRow('Activity by contributor', name, '', row.contributor, 'Concept tags', row.concepts)
-    addRow('Activity by contributor', name, '', row.contributor, 'Total contributions', row.total)
+    rows.push(['contributor', row.contributor, '', row.selections, row.comments, row.concepts, '', '', ''])
   })
 
   if (modelUsage.length) {
-    const totalUses = modelUsage.reduce((total, model) => total + toCsvNumber(model.value), 0)
-    addRow('Concepts by theoretical model', 'Total concept uses', '', '', 'Concept uses', totalUses)
+    const totalUses = modelUsage.reduce((total, model) => total + Number(model.value || 0), 0)
     modelUsage.forEach(model => {
-      addRow(
-        'Concepts by theoretical model',
-        model.label,
-        '',
+      rows.push([
+        'theoretical_model',
         model.id || '',
-        'Concept uses',
+        model.label || '',
+        '',
+        '',
+        '',
         model.value,
-        formatPercent(model.value, totalUses)
-      )
-      addRow('Concepts by theoretical model', model.label, '', model.id || '', 'Distinct concepts', model.conceptCount)
+        model.conceptCount,
+        formatPercent(model.value, totalUses),
+      ])
     })
   }
 
   const normalizedConceptUsage = conceptUsage || []
   const concepts = buildTopConcepts(normalizedConceptUsage, models || [], normalizedConceptUsage.length)
-  if (concepts.length) {
-    addRow('Concept usage', 'Distinct concepts', '', '', 'Concepts', concepts.length)
-    concepts.forEach(concept => {
-      addRow('Concept usage', concept.label, concept.modelName, concept.iri, 'Uses', concept.uses)
-    })
-  }
+  concepts.forEach(concept => {
+    rows.push(['concept', concept.iri, concept.label, '', '', '', concept.uses, '', ''])
+  })
 
   if (hierarchySlices.length) {
-    const totalSelections = hierarchySlices.reduce((total, slice) => total + toCsvNumber(slice.value), 0)
-    addRow('Selection structure', 'Total selections', '', '', 'Selections', totalSelections)
+    const totalSelections = hierarchySlices.reduce((total, slice) => total + Number(slice.value || 0), 0)
     hierarchySlices.forEach(slice => {
-      addRow(
-        'Selection structure',
-        slice.label,
-        slice.description || '',
+      rows.push([
+        'selection_level',
         slice.id || '',
-        'Selections',
+        '',
         slice.value,
-        formatPercent(slice.value, totalSelections)
-      )
+        '',
+        '',
+        '',
+        '',
+        formatPercent(slice.value, totalSelections),
+      ])
     })
   }
 
   entityStats.forEach(selection => {
-    const shortId = String(selection.entity || '').split('/').pop().slice(0, 8)
-    const label = `Selection ${shortId}`
-    addRow('Most annotated selections', label, '', selection.entity, 'Concept tags', selection.concepts)
-    addRow('Most annotated selections', label, '', selection.entity, 'Comments', selection.comments)
-    addRow('Most annotated selections', label, '', selection.entity, 'Total contributions', selection.total)
+    rows.push([
+      'annotated_selection',
+      selection.annotation || '',
+      '',
+      '',
+      selection.comments,
+      selection.concepts,
+      '',
+      '',
+      '',
+    ])
   })
 
   return [STATS_CSV_HEADERS, ...rows]

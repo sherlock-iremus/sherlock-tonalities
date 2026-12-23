@@ -161,19 +161,21 @@ const parseCsv = value => {
   return rows
 }
 
-test('exports every stats section as clean, consistently shaped CSV rows', () => {
+test('exports a compact scientific summary with IRIs and lowercase generic columns', () => {
+  const projectIri = 'https://example.org/projects/project-1'
+  const contributorIri = 'https://example.org/people/jane'
+  const selectionIri = 'https://example.org/annotations/e13/12345678-abcd'
   const conceptRows = Array.from({ length: 10 }, (_, index) => ({
     conceptIRI: `${cadenceIri}${index}`,
     count: 10 - index,
   }))
-  const contributorActivity = [
-    { contributor: 'https://example.org/people/jane', selections: 2, comments: 3, concepts: 4, total: 9 },
-    { contributor: 'https://example.org/people/abcdef123', selections: 1, comments: 0, concepts: 0, total: 1 },
-  ]
   const csv = buildStatsCsv({
+    projectIri,
     metrics: getContributionMetrics({ annotations: 2, comments: 3, concepts: 4 }),
-    contributorStats: contributorActivity,
-    contributorNames: new Map([['https://example.org/people/jane', 'Jane "JJ", Doe\nResearcher']]),
+    contributorStats: [
+      { contributor: contributorIri, selections: 2, comments: 3, concepts: 4, total: 9 },
+      { contributor: 'https://example.org/people/abcdef123', selections: 1, comments: 0, concepts: 0, total: 1 },
+    ],
     modelUsage: buildModelUsage(conceptRows, models),
     conceptUsage: conceptRows,
     models,
@@ -181,6 +183,7 @@ test('exports every stats section as clean, consistently shaped CSV rows', () =>
     entityStats: [
       {
         entity: 'https://example.org/selections/12345678-abcd',
+        annotation: selectionIri,
         concepts: 4,
         comments: 3,
         total: 7,
@@ -190,69 +193,41 @@ test('exports every stats section as clean, consistently shaped CSV rows', () =>
   const [headers, ...rows] = parseCsv(csv)
 
   assert.deepEqual(headers, STATS_CSV_HEADERS)
+  assert.ok(headers.every(header => /^[a-z_]+$/.test(header)))
   assert.ok(rows.every(row => row.length === headers.length))
+  assert.equal(rows.length, 17)
 
-  const summaryRows = rows.filter(([section]) => section === 'Contribution summary')
-  assert.deepEqual(
-    summaryRows.map(([, item, , , , value]) => [item, value]),
-    [
-      ['Comments', '3'],
-      ['Selections', '2'],
-      ['Concept tags', '4'],
-    ]
-  )
+  assert.deepEqual(rows[0], ['project', projectIri, '', '2', '3', '4', '', '', ''])
 
-  const contributorRows = rows.filter(([section]) => section === 'Activity by contributor')
-  assert.equal(contributorRows[0][1], 'Jane "JJ", Doe\nResearcher')
-  assert.deepEqual(
-    contributorRows.slice(0, 4).map(([, , , , metric, value]) => [metric, value]),
-    [
-      ['Selections', '2'],
-      ['Comments', '3'],
-      ['Concept tags', '4'],
-      ['Total contributions', '9'],
-    ]
-  )
-  assert.equal(contributorRows[4][1], 'Contributor abcdef')
-  assert.equal(contributorRows[4][3], 'https://example.org/people/abcdef123')
+  const contributorRows = rows.filter(([category]) => category === 'contributor')
+  assert.deepEqual(contributorRows, [
+    ['contributor', contributorIri, '', '2', '3', '4', '', '', ''],
+    ['contributor', 'https://example.org/people/abcdef123', '', '1', '0', '0', '', '', ''],
+  ])
+  assert.ok(!csv.includes('Jane'))
 
-  const modelRows = rows.filter(([section]) => section === 'Concepts by theoretical model')
-  assert.deepEqual(
-    modelRows.map(([, item, , , metric, value, share]) => [item, metric, value, share]),
-    [
-      ['Total concept uses', 'Concept uses', '55', ''],
-      ['Cadences (Renaissance)', 'Concept uses', '55', '100'],
-      ['Cadences (Renaissance)', 'Distinct concepts', '10', ''],
-    ]
-  )
+  const modelRows = rows.filter(([category]) => category === 'theoretical_model')
+  assert.deepEqual(modelRows, [
+    ['theoretical_model', models[0].baseIri, 'Cadences (Renaissance)', '', '', '', '55', '10', '100'],
+  ])
 
-  const conceptExportRows = rows.filter(([section, , , , metric]) => section === 'Concept usage' && metric === 'Uses')
+  const conceptExportRows = rows.filter(([category]) => category === 'concept')
   assert.equal(conceptExportRows.length, 10)
   assert.deepEqual(
-    conceptExportRows.map(([, , , , , value]) => value),
+    conceptExportRows.map(row => row[6]),
     ['10', '9', '8', '7', '6', '5', '4', '3', '2', '1']
   )
+  assert.ok(conceptExportRows.every(row => row[1].startsWith(cadenceIri)))
 
-  const hierarchyRows = rows.filter(
-    ([section, item]) => section === 'Selection structure' && item !== 'Total selections'
-  )
-  assert.deepEqual(
-    hierarchyRows.map(([, item, , , , value, share]) => [item, value, share]),
-    [
-      ['Top-level selections', '2', '67'],
-      ['Nested sub-selections', '1', '33'],
-    ]
-  )
+  const hierarchyRows = rows.filter(([category]) => category === 'selection_level')
+  assert.deepEqual(hierarchyRows, [
+    ['selection_level', 'root', '', '2', '', '', '', '', '67'],
+    ['selection_level', 'nested', '', '1', '', '', '', '', '33'],
+  ])
 
-  const selectionRows = rows.filter(([section]) => section === 'Most annotated selections')
-  assert.deepEqual(
-    selectionRows.map(([, item, , identifier, metric, value]) => [item, identifier, metric, value]),
-    [
-      ['Selection 12345678', 'https://example.org/selections/12345678-abcd', 'Concept tags', '4'],
-      ['Selection 12345678', 'https://example.org/selections/12345678-abcd', 'Comments', '3'],
-      ['Selection 12345678', 'https://example.org/selections/12345678-abcd', 'Total contributions', '7'],
-    ]
-  )
+  const selectionRows = rows.filter(([category]) => category === 'annotated_selection')
+  assert.deepEqual(selectionRows, [['annotated_selection', selectionIri, '', '', '3', '4', '', '', '']])
+  assert.ok(rows.every(([category]) => category === category.toLowerCase()))
 })
 
 test('creates a safe, dated CSV filename from the score title', () => {

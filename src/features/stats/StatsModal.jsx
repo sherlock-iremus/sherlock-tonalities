@@ -26,15 +26,14 @@ import { useTheme } from '@mui/material/styles'
 import { BarChart } from '@mui/x-charts/BarChart'
 import { PieChart } from '@mui/x-charts/PieChart'
 import { useMemo, useState } from 'react'
-import { useStore } from 'react-redux'
 import { useGetModelsQuery } from '../../services/models'
 import {
-  sparql,
   useGetAnnotationCountsQuery,
   useGetConceptUsageStatsQuery,
   useGetContributorQuery,
   useGetContributorStatsQuery,
   useGetEntityUsageStatsQuery,
+  useGetFlatAnnotationsQuery,
   useGetProjectStatsQuery,
 } from '../../services/sparql'
 import { getUuid, removeBaseIri } from '../../utils'
@@ -223,9 +222,7 @@ const ContributorActivityItem = ({ row, maxTotal, divider }) => {
 
 export const StatsModal = ({ isOpen, onClose, projectIri, scoreTitle }) => {
   const theme = useTheme()
-  const store = useStore()
   const isCompact = useMediaQuery(theme.breakpoints.down('sm'))
-  const [isExporting, setIsExporting] = useState(false)
   const [exportError, setExportError] = useState(false)
   const statsQueryOptions = { skip: !isOpen || !projectIri, refetchOnMountOrArgChange: true }
 
@@ -259,6 +256,12 @@ export const StatsModal = ({ isOpen, onClose, projectIri, scoreTitle }) => {
     isError: isEntityStatsError,
   } = useGetEntityUsageStatsQuery(projectIri, statsQueryOptions)
 
+  const {
+    data: flatAnnotations,
+    isFetching: isFetchingFlatAnnotations,
+    isError: isFlatAnnotationsError,
+  } = useGetFlatAnnotationsQuery(projectIri, { skip: !isOpen || !projectIri })
+
   const { data: models, isFetching: isFetchingModels } = useGetModelsQuery(undefined, { skip: !isOpen })
 
   const metrics = useMemo(() => getContributionMetrics(projectStats || {}), [projectStats])
@@ -276,56 +279,48 @@ export const StatsModal = ({ isOpen, onClose, projectIri, scoreTitle }) => {
   const maxContributorTotal = contributorRows.reduce((max, row) => Math.max(max, row.total), 0)
   const entityRows = entityStats || []
   const entityByIri = useMemo(() => new Map(entityRows.map(row => [row.entity, row])), [entityRows])
+  const annotationByEntity = useMemo(
+    () => new Map((flatAnnotations || []).map(row => [row.entity, row.annotation])),
+    [flatAnnotations]
+  )
 
   const isAnyFetching =
     isFetchingAnnotationCounts ||
     isFetchingProjectStats ||
     isFetchingConceptUsage ||
     isFetchingContributorStats ||
-    isFetchingEntityStats
+    isFetchingEntityStats ||
+    isFetchingFlatAnnotations
   const hasAnyError =
     isAnnotationCountsError ||
     isProjectStatsError ||
     isConceptUsageError ||
     isContributorStatsError ||
-    isEntityStatsError
-  const hasLoadedData = Boolean(projectStats || annotationCounts || conceptUsage || contributorStats || entityStats)
+    isEntityStatsError ||
+    isFlatAnnotationsError
+  const hasLoadedData = Boolean(
+    projectStats || annotationCounts || conceptUsage || contributorStats || entityStats || flatAnnotations
+  )
   const isInitialLoading = isAnyFetching && !hasLoadedData
 
-  const exportCsv = async () => {
+  const exportCsv = () => {
     if (!projectIri) return
 
-    setIsExporting(true)
     setExportError(false)
 
     try {
-      const contributorNames = new Map()
-      await Promise.all(
-        contributorRows.map(async row => {
-          if (!row.contributor) return
-
-          let request
-          try {
-            request = store.dispatch(sparql.endpoints.getContributor.initiate(row.contributor))
-            const contributor = await request.unwrap()
-            contributorNames.set(row.contributor, getContributorLabel(contributor, row.contributor))
-          } catch {
-            // The CSV still identifies contributors by IRI when their profile cannot be loaded.
-          } finally {
-            request?.unsubscribe()
-          }
-        })
-      )
-
       const csv = buildStatsCsv({
+        projectIri,
         metrics,
         contributorStats: contributorRows,
-        contributorNames,
         modelUsage,
         conceptUsage: conceptUsage || [],
         models: models || [],
         hierarchySlices,
-        entityStats: entityRows,
+        entityStats: entityRows.map(row => ({
+          ...row,
+          annotation: annotationByEntity.get(row.entity) || '',
+        })),
       })
       const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' })
       const url = URL.createObjectURL(blob)
@@ -340,8 +335,6 @@ export const StatsModal = ({ isOpen, onClose, projectIri, scoreTitle }) => {
     } catch (error) {
       console.error('Unable to export project statistics', error)
       setExportError(true)
-    } finally {
-      setIsExporting(false)
     }
   }
 
@@ -674,10 +667,10 @@ export const StatsModal = ({ isOpen, onClose, projectIri, scoreTitle }) => {
           variant="contained"
           size="small"
           onClick={exportCsv}
-          disabled={!projectIri || isInitialLoading || isAnyFetching || isFetchingModels || isExporting}
-          startIcon={isExporting ? <CircularProgress size={16} color="inherit" /> : <Download />}
+          disabled={!projectIri || !flatAnnotations || isInitialLoading || isAnyFetching || isFetchingModels}
+          startIcon={<Download />}
         >
-          {isExporting ? 'Preparing CSV…' : 'Export CSV'}
+          Export CSV
         </Button>
       </DialogActions>
     </Dialog>
