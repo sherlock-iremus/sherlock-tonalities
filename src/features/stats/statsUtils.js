@@ -195,7 +195,7 @@ export const STATS_CSV_HEADERS = [
   'concepts',
   'concept_uses',
   'distinct_concepts',
-  'share_pct',
+  'share_percentage',
 ]
 
 const escapeCsvCell = value => {
