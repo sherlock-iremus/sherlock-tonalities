@@ -182,3 +182,122 @@ export const getHierarchySlices = (annotationCounts = {}) => {
     },
   ]
 }
+
+export const getContributorLabel = (contributor, contributorIri = '') =>
+  contributor?.name || `Contributor ${String(contributorIri || '').split('/').pop().slice(0, 6)}`
+
+export const STATS_CSV_HEADERS = ['Section', 'Item', 'Detail', 'Identifier', 'Metric', 'Value', 'Share (%)']
+
+const toCsvNumber = value => {
+  const number = Number(value)
+  return Number.isFinite(number) ? number : 0
+}
+
+const escapeCsvCell = value => {
+  if (value === null || value === undefined) return ''
+  const cell = String(value)
+  return /[",\r\n]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell
+}
+
+/**
+ * Build a rectangular, spreadsheet-friendly export of every statistic shown
+ * in the project stats modal. Each row contains one metric so numeric values
+ * remain numbers when the CSV is opened in a spreadsheet application.
+ */
+export const buildStatsCsv = ({
+  metrics = [],
+  contributorStats = [],
+  contributorNames = new Map(),
+  modelUsage = [],
+  conceptUsage = [],
+  models = [],
+  hierarchySlices = [],
+  entityStats = [],
+} = {}) => {
+  const rows = []
+  const addRow = (section, item, detail, identifier, metric, value, share = '') => {
+    rows.push([section, item, detail, identifier, metric, toCsvNumber(value), share])
+  }
+
+  metrics.forEach(metric => {
+    addRow('Contribution summary', metric.label, '', '', 'Count', metric.value)
+  })
+
+  contributorStats.forEach(row => {
+    const name = contributorNames.get(row.contributor) || getContributorLabel(null, row.contributor)
+    addRow('Activity by contributor', name, '', row.contributor, 'Selections', row.selections)
+    addRow('Activity by contributor', name, '', row.contributor, 'Comments', row.comments)
+    addRow('Activity by contributor', name, '', row.contributor, 'Concept tags', row.concepts)
+    addRow('Activity by contributor', name, '', row.contributor, 'Total contributions', row.total)
+  })
+
+  if (modelUsage.length) {
+    const totalUses = modelUsage.reduce((total, model) => total + toCsvNumber(model.value), 0)
+    addRow('Concepts by theoretical model', 'Total concept uses', '', '', 'Concept uses', totalUses)
+    modelUsage.forEach(model => {
+      addRow(
+        'Concepts by theoretical model',
+        model.label,
+        '',
+        model.id || '',
+        'Concept uses',
+        model.value,
+        formatPercent(model.value, totalUses)
+      )
+      addRow('Concepts by theoretical model', model.label, '', model.id || '', 'Distinct concepts', model.conceptCount)
+    })
+  }
+
+  const normalizedConceptUsage = conceptUsage || []
+  const concepts = buildTopConcepts(normalizedConceptUsage, models || [], normalizedConceptUsage.length)
+  if (concepts.length) {
+    addRow('Concept usage', 'Distinct concepts', '', '', 'Concepts', concepts.length)
+    concepts.forEach(concept => {
+      addRow('Concept usage', concept.label, concept.modelName, concept.iri, 'Uses', concept.uses)
+    })
+  }
+
+  if (hierarchySlices.length) {
+    const totalSelections = hierarchySlices.reduce((total, slice) => total + toCsvNumber(slice.value), 0)
+    addRow('Selection structure', 'Total selections', '', '', 'Selections', totalSelections)
+    hierarchySlices.forEach(slice => {
+      addRow(
+        'Selection structure',
+        slice.label,
+        slice.description || '',
+        slice.id || '',
+        'Selections',
+        slice.value,
+        formatPercent(slice.value, totalSelections)
+      )
+    })
+  }
+
+  entityStats.forEach(selection => {
+    const shortId = String(selection.entity || '').split('/').pop().slice(0, 8)
+    const label = `Selection ${shortId}`
+    addRow('Most annotated selections', label, '', selection.entity, 'Concept tags', selection.concepts)
+    addRow('Most annotated selections', label, '', selection.entity, 'Comments', selection.comments)
+    addRow('Most annotated selections', label, '', selection.entity, 'Total contributions', selection.total)
+  })
+
+  return [STATS_CSV_HEADERS, ...rows]
+    .map(row => row.map(escapeCsvCell).join(','))
+    .join('\r\n')
+}
+
+export const getStatsCsvFilename = (scoreTitle, date = new Date()) => {
+  const title = String(scoreTitle || 'project')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60)
+  const dateStamp = [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0'),
+  ].join('-')
+  return `${title || 'project'}-statistics-${dateStamp}.csv`
+}

@@ -1,4 +1,4 @@
-import { BookmarkBorder, ChatBubbleOutline, FiberManualRecord, LabelOutlined } from '@mui/icons-material'
+import { BookmarkBorder, ChatBubbleOutline, Download, FiberManualRecord, LabelOutlined } from '@mui/icons-material'
 import {
   Alert,
   Button,
@@ -25,9 +25,11 @@ import {
 import { useTheme } from '@mui/material/styles'
 import { BarChart } from '@mui/x-charts/BarChart'
 import { PieChart } from '@mui/x-charts/PieChart'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import { useStore } from 'react-redux'
 import { useGetModelsQuery } from '../../services/models'
 import {
+  sparql,
   useGetAnnotationCountsQuery,
   useGetConceptUsageStatsQuery,
   useGetContributorQuery,
@@ -41,11 +43,14 @@ import {
   CONTRIBUTION_COLORS,
   TOP_CONCEPTS_LIMIT,
   buildModelUsage,
+  buildStatsCsv,
   buildTopConcepts,
   formatCount,
   formatPercent,
+  getContributorLabel,
   getContributionMetrics,
   getHierarchySlices,
+  getStatsCsvFilename,
 } from './statsUtils'
 
 const METRIC_ICONS = {
@@ -157,8 +162,7 @@ const DonutChart = ({ data, valueFormatter, size = 176 }) => {
 
 const ContributorActivityItem = ({ row, maxTotal, divider }) => {
   const { data: contributor } = useGetContributorQuery(row.contributor, { skip: !row.contributor })
-  const fallbackId = getUuid(row.contributor || '').slice(0, 6)
-  const name = contributor?.name || `Contributor ${fallbackId}`
+  const name = getContributorLabel(contributor, row.contributor)
   const contributions = [
     {
       key: 'selections',
@@ -219,7 +223,10 @@ const ContributorActivityItem = ({ row, maxTotal, divider }) => {
 
 export const StatsModal = ({ isOpen, onClose, projectIri, scoreTitle }) => {
   const theme = useTheme()
+  const store = useStore()
   const isCompact = useMediaQuery(theme.breakpoints.down('sm'))
+  const [isExporting, setIsExporting] = useState(false)
+  const [exportError, setExportError] = useState(false)
   const statsQueryOptions = { skip: !isOpen || !projectIri, refetchOnMountOrArgChange: true }
 
   const {
@@ -252,7 +259,7 @@ export const StatsModal = ({ isOpen, onClose, projectIri, scoreTitle }) => {
     isError: isEntityStatsError,
   } = useGetEntityUsageStatsQuery(projectIri, statsQueryOptions)
 
-  const { data: models } = useGetModelsQuery(undefined, { skip: !isOpen })
+  const { data: models, isFetching: isFetchingModels } = useGetModelsQuery(undefined, { skip: !isOpen })
 
   const metrics = useMemo(() => getContributionMetrics(projectStats || {}), [projectStats])
   const hierarchySlices = useMemo(() => getHierarchySlices(annotationCounts || {}), [annotationCounts])
@@ -285,6 +292,59 @@ export const StatsModal = ({ isOpen, onClose, projectIri, scoreTitle }) => {
   const hasLoadedData = Boolean(projectStats || annotationCounts || conceptUsage || contributorStats || entityStats)
   const isInitialLoading = isAnyFetching && !hasLoadedData
 
+  const exportCsv = async () => {
+    if (!projectIri) return
+
+    setIsExporting(true)
+    setExportError(false)
+
+    try {
+      const contributorNames = new Map()
+      await Promise.all(
+        contributorRows.map(async row => {
+          if (!row.contributor) return
+
+          let request
+          try {
+            request = store.dispatch(sparql.endpoints.getContributor.initiate(row.contributor))
+            const contributor = await request.unwrap()
+            contributorNames.set(row.contributor, getContributorLabel(contributor, row.contributor))
+          } catch {
+            // The CSV still identifies contributors by IRI when their profile cannot be loaded.
+          } finally {
+            request?.unsubscribe()
+          }
+        })
+      )
+
+      const csv = buildStatsCsv({
+        metrics,
+        contributorStats: contributorRows,
+        contributorNames,
+        modelUsage,
+        conceptUsage: conceptUsage || [],
+        models: models || [],
+        hierarchySlices,
+        entityStats: entityRows,
+      })
+      const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = getStatsCsvFilename(scoreTitle)
+      link.style.display = 'none'
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 0)
+    } catch (error) {
+      console.error('Unable to export project statistics', error)
+      setExportError(true)
+    } finally {
+      setIsExporting(false)
+    }
+  }
+
   return (
     <Dialog open={isOpen} onClose={onClose} maxWidth="lg" fullWidth sx={{ '& .MuiPaper-root': { borderRadius: 3 } }}>
       <DialogTitle>
@@ -307,6 +367,11 @@ export const StatsModal = ({ isOpen, onClose, projectIri, scoreTitle }) => {
             {hasAnyError && (
               <Alert severity="warning" sx={{ mb: 2, borderRadius: 3 }}>
                 Some statistics could not be loaded. The figures that are available are shown below.
+              </Alert>
+            )}
+            {exportError && (
+              <Alert severity="error" sx={{ mb: 2, borderRadius: 3 }}>
+                The CSV file could not be created. Please try again.
               </Alert>
             )}
 
@@ -601,9 +666,18 @@ export const StatsModal = ({ isOpen, onClose, projectIri, scoreTitle }) => {
         )}
       </DialogContent>
 
-      <DialogActions>
+      <DialogActions sx={{ justifyContent: 'space-between' }}>
         <Button onClick={onClose} size="small">
           Go back
+        </Button>
+        <Button
+          variant="contained"
+          size="small"
+          onClick={exportCsv}
+          disabled={!projectIri || isInitialLoading || isAnyFetching || isFetchingModels || isExporting}
+          startIcon={isExporting ? <CircularProgress size={16} color="inherit" /> : <Download />}
+        >
+          {isExporting ? 'Preparing CSV…' : 'Export CSV'}
         </Button>
       </DialogActions>
     </Dialog>
