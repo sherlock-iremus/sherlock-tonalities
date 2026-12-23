@@ -29,8 +29,7 @@ const models = [
 
 const cadenceIri =
   'https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023#PerfectCadence'
-const relationIri =
-  'https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/SyllabicRelation'
+const relationIri = 'https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/SyllabicRelation'
 const zarlinoIri = 'https://w3id.org/polifonia/ontology/music-analysis/zarlino/Mode'
 
 test('attributes concepts to their theoretical model', () => {
@@ -69,8 +68,7 @@ test('groups usage counts and distinct concepts by theoretical model', () => {
       { conceptIRI: relationIri, count: 4 },
       { conceptIRI: zarlinoIri, count: 2 },
       {
-        conceptIRI:
-          'https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023#Suspension',
+        conceptIRI: 'https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023#Suspension',
         count: 3,
       },
       { conceptIRI: 'https://example.org/otherOntology#Concept', count: 1 },
@@ -126,7 +124,10 @@ test('builds contribution and hierarchy metrics with zero-safe defaults', () => 
     ]
   )
   assert.equal(getContributionMetrics()[0].value, 0)
-  assert.equal(getHierarchySlices().reduce((total, slice) => total + slice.value, 0), 0)
+  assert.equal(
+    getHierarchySlices().reduce((total, slice) => total + slice.value, 0),
+    0
+  )
 })
 
 const parseCsv = value => {
@@ -236,4 +237,26 @@ test('creates a safe, dated CSV filename from the score title', () => {
     'etude-op-12-no-3-statistics-2026-12-23.csv'
   )
   assert.equal(getStatsCsvFilename('', new Date(2026, 0, 2)), 'project-statistics-2026-01-02.csv')
+})
+
+test('exports global statistics as a key-value CSV with only the summary figures', () => {
+  const csv = buildGlobalStatsCsv({
+    projects: 3,
+    annotations: 7,
+    contributors: 2,
+    comments: 6,
+    concepts: 6,
+  })
+  const [headers, ...rows] = parseCsv(csv)
+
+  assert.deepEqual(headers, GLOBAL_STATS_CSV_HEADERS)
+  assert.deepEqual(rows, [
+    ['analytical_projects', '3'],
+    ['annotations', '7'],
+    ['contributors', '2'],
+    ['analytical_comments', '6'],
+    ['concept_tag_occurrences', '6'],
+  ])
+  assert.equal(csv.split('\r\n').length, 6)
+  assert.equal(getGlobalStatsCsvFilename(new Date(2026, 11, 23)), 'tonalities-global-statistics-2026-12-23.csv')
 })

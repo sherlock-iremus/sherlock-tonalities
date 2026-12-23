@@ -36,7 +36,11 @@ export const formatCount = value => countFormatter.format(Number.isFinite(Number
 
 export const formatPercent = (value, total) => (total > 0 ? Math.round((Number(value) / Number(total)) * 100) : 0)
 
-const normalizeModelPrefix = prefix => (prefix || '').trim().replace(/[#/]+$/, '').toLowerCase()
+const normalizeModelPrefix = prefix =>
+  (prefix || '')
+    .trim()
+    .replace(/[#/]+$/, '')
+    .toLowerCase()
 
 const getLocalName = iri => (iri ? (iri.includes('#') ? iri.split('#').pop() : iri.split('/').pop()) : '')
 
@@ -47,7 +51,7 @@ const hashString = value => {
 }
 
 export const getModelColor = index =>
-  MODEL_COLORS[((Number(index) || 0) % MODEL_COLORS.length + MODEL_COLORS.length) % MODEL_COLORS.length]
+  MODEL_COLORS[(((Number(index) || 0) % MODEL_COLORS.length) + MODEL_COLORS.length) % MODEL_COLORS.length]
 
 export const getNamespaceLabel = iri => {
   if (!iri) return 'Unclassified'
@@ -57,9 +61,13 @@ export const getNamespaceLabel = iri => {
     hashIndex !== -1
       ? withoutQuery.slice(0, hashIndex)
       : withoutQuery.includes('/')
-      ? withoutQuery.slice(0, withoutQuery.lastIndexOf('/'))
-      : withoutQuery
-  const label = namespace.replace(/[#/]+$/, '').split('/').filter(Boolean).pop()
+        ? withoutQuery.slice(0, withoutQuery.lastIndexOf('/'))
+        : withoutQuery
+  const label = namespace
+    .replace(/[#/]+$/, '')
+    .split('/')
+    .filter(Boolean)
+    .pop()
   return label || 'Unclassified'
 }
 
@@ -184,7 +192,11 @@ export const getHierarchySlices = (annotationCounts = {}) => {
 }
 
 export const getContributorLabel = (contributor, contributorIri = '') =>
-  contributor?.name || `Contributor ${String(contributorIri || '').split('/').pop().slice(0, 6)}`
+  contributor?.name ||
+  `Contributor ${String(contributorIri || '')
+    .split('/')
+    .pop()
+    .slice(0, 6)}`
 
 export const STATS_CSV_HEADERS = [
   'category',
@@ -292,9 +304,7 @@ export const buildStatsCsv = ({
     ])
   })
 
-  return [STATS_CSV_HEADERS, ...rows]
-    .map(row => row.map(escapeCsvCell).join(','))
-    .join('\r\n')
+  return [STATS_CSV_HEADERS, ...rows].map(row => row.map(escapeCsvCell).join(',')).join('\r\n')
 }
 
 export const getStatsCsvFilename = (scoreTitle, date = new Date()) => {
@@ -311,4 +321,27 @@ export const getStatsCsvFilename = (scoreTitle, date = new Date()) => {
     String(date.getDate()).padStart(2, '0'),
   ].join('-')
   return `${title || 'project'}-statistics-${dateStamp}.csv`
+}
+
+export const GLOBAL_STATS_CSV_HEADERS = ['key', 'value']
+
+export const buildGlobalStatsCsv = (stats = {}) => {
+  const rows = [
+    ['analytical_projects', Number(stats.projects) || 0],
+    ['annotations', Number(stats.annotations) || 0],
+    ['contributors', Number(stats.contributors) || 0],
+    ['analytical_comments', Number(stats.comments) || 0],
+    ['concept_tag_occurrences', Number(stats.concepts) || 0],
+  ]
+
+  return [GLOBAL_STATS_CSV_HEADERS, ...rows].map(row => row.map(escapeCsvCell).join(',')).join('\r\n')
+}
+
+export const getGlobalStatsCsvFilename = (date = new Date()) => {
+  const dateStamp = [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0'),
+  ].join('-')
+  return `tonalities-global-statistics-${dateStamp}.csv`
 }

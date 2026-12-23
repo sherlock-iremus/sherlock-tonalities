@@ -528,9 +528,6 @@ export const StatsModal = ({ isOpen, onClose, projectIri, scoreTitle }) => {
                               barLabel: { style: { fill: theme.palette.text.secondary, fontSize: 11 } },
                             }}
                           />
-                          <Typography variant="caption" color="text.secondary" display="block" mt={1}>
-                            Bar colour identifies the theoretical model. Hover a bar for the concept and its uses.
-                          </Typography>
                         </>
                       ) : (
                         <EmptyChart message="No concept usage yet. Concept tags assigned in this project will appear here." />
@@ -643,9 +640,6 @@ export const StatsModal = ({ isOpen, onClose, projectIri, scoreTitle }) => {
                             borderRadius={4}
                             slotProps={{ tooltip: { trigger: 'axis' } }}
                           />
-                          <Typography variant="caption" color="text.secondary" display="block" mt={1}>
-                            Each bar stacks the concept tags and comments assigned to one selection.
-                          </Typography>
                         </>
                       ) : (
                         <EmptyChart message="No concept tags or comments have been assigned yet." />

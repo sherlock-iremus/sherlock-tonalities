@@ -1,4 +1,4 @@
-import { BookmarkBorder, ChatBubbleOutline, FolderOutlined, LabelOutlined, PeopleOutline } from '@mui/icons-material'
+import { BookmarkBorder, ChatBubbleOutline, Download, FolderOutlined, LabelOutlined, PeopleOutline } from '@mui/icons-material'
 import {
   Alert,
   Button,
@@ -21,13 +21,20 @@ import {
 } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
 import { BarChart } from '@mui/x-charts/BarChart'
+import { useState } from 'react'
 import { useGetGlobalStatsQuery } from '../../services/sparql'
-import { CONTRIBUTION_COLORS, formatCount } from './statsUtils'
+import {
+  CONTRIBUTION_COLORS,
+  buildGlobalStatsCsv,
+  formatCount,
+  getGlobalStatsCsvFilename,
+} from './statsUtils'
 
 export const GlobalStatsModal = ({ isOpen, onClose }) => {
   const theme = useTheme()
   const isCompact = useMediaQuery(theme.breakpoints.down('sm'))
   const isBelowWide = useMediaQuery(theme.breakpoints.down('lg'))
+  const [exportError, setExportError] = useState(false)
   const { data, isLoading, isFetching, isError, refetch } = useGetGlobalStatsQuery(undefined, {
     skip: !isOpen,
   })
@@ -75,6 +82,28 @@ export const GlobalStatsModal = ({ isOpen, onClose }) => {
       ]
     : []
 
+  const exportCsv = () => {
+    if (!data) return
+    setExportError(false)
+
+    try {
+      const csv = buildGlobalStatsCsv(data)
+      const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = getGlobalStatsCsvFilename()
+      link.style.display = 'none'
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 0)
+    } catch (error) {
+      console.error('Unable to export global statistics', error)
+      setExportError(true)
+    }
+  }
+
   return (
     <Dialog open={isOpen} onClose={onClose} maxWidth="lg" fullWidth sx={{ '& .MuiPaper-root': { borderRadius: 3 } }}>
       <DialogTitle>Tonalities contributions</DialogTitle>
@@ -104,6 +133,11 @@ export const GlobalStatsModal = ({ isOpen, onClose }) => {
             {isError && (
               <Alert severity="warning" sx={{ mb: 2, borderRadius: 3 }}>
                 Showing the last loaded statistics while the server is unavailable.
+              </Alert>
+            )}
+            {exportError && (
+              <Alert severity="error" sx={{ mb: 2, borderRadius: 3 }}>
+                The CSV file could not be created. Please try again.
               </Alert>
             )}
             <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems="stretch">
@@ -197,9 +231,18 @@ export const GlobalStatsModal = ({ isOpen, onClose }) => {
           </>
         ) : null}
       </DialogContent>
-      <DialogActions>
+      <DialogActions sx={{ justifyContent: 'space-between' }}>
         <Button onClick={onClose} size="small">
           Go back
+        </Button>
+        <Button
+          variant="contained"
+          size="small"
+          onClick={exportCsv}
+          disabled={!data || isFetching}
+          startIcon={<Download />}
+        >
+          Export CSV
         </Button>
       </DialogActions>
     </Dialog>
