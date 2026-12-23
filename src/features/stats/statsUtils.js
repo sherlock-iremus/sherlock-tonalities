@@ -1,7 +1,7 @@
 export const CONTRIBUTION_COLORS = {
-  selections: '#6366F1',
-  comments: '#F59E0B',
-  concepts: '#0EA5E9',
+  selections: '#3f51b5',
+  comments: '#ff9800',
+  concepts: '#2196f3',
 }
 
 export const CONTRIBUTION_LEGEND = [
@@ -11,21 +11,21 @@ export const CONTRIBUTION_LEGEND = [
 ]
 
 export const HIERARCHY_COLORS = {
-  root: '#6366F1',
-  nested: '#A78BFA',
+  root: '#3f51b5',
+  nested: '#9fa8da',
 }
 
 export const MODEL_COLORS = [
-  '#7C3AED',
-  '#0EA5E9',
-  '#F97316',
-  '#10B981',
-  '#EC4899',
-  '#EAB308',
-  '#4F46E5',
-  '#EF4444',
-  '#14B8A6',
-  '#8B5CF6',
+  '#2196f3',
+  '#9c27b0',
+  '#ff5722',
+  '#4caf50',
+  '#e91e63',
+  '#ffc107',
+  '#3f51b5',
+  '#f44336',
+  '#009688',
+  '#673ab7',
 ]
 
 export const TOP_CONCEPTS_LIMIT = 8
@@ -146,25 +146,19 @@ export const buildTopConcepts = (conceptUsage = [], models = [], limit = TOP_CON
 
 export const getContributionMetrics = (projectStats = {}) => [
   {
-    key: 'selections',
-    label: 'Selections',
-    description: 'Top-level and nested selections',
-    value: Number(projectStats.annotations) || 0,
-    color: CONTRIBUTION_COLORS.selections,
-  },
-  {
     key: 'comments',
     label: 'Comments',
-    description: 'Free-text notes on selections',
     value: Number(projectStats.comments) || 0,
-    color: CONTRIBUTION_COLORS.comments,
+  },
+  {
+    key: 'selections',
+    label: 'Selections',
+    value: Number(projectStats.annotations) || 0,
   },
   {
     key: 'concepts',
     label: 'Concept tags',
-    description: 'Concepts assigned from theoretical models',
     value: Number(projectStats.concepts) || 0,
-    color: CONTRIBUTION_COLORS.concepts,
   },
 ]
 

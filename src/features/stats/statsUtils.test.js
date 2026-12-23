@@ -110,8 +110,8 @@ test('builds contribution and hierarchy metrics with zero-safe defaults', () => 
   assert.deepEqual(
     getContributionMetrics({ annotations: 5, comments: 3, concepts: 12 }).map(({ key, value }) => ({ key, value })),
     [
-      { key: 'selections', value: 5 },
       { key: 'comments', value: 3 },
+      { key: 'selections', value: 5 },
       { key: 'concepts', value: 12 },
     ]
   )
