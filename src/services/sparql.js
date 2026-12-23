@@ -11,6 +11,8 @@ import {
   getAnnotations,
   getAssignments,
   getContributor,
+  getContributorStats,
+  getEntityUsageStats,
   getFlatAnnotations,
   getIncomingAnnotation,
   getP140,
@@ -23,6 +25,8 @@ import {
 } from './queries'
 
 const SPARQL_ENDPOINT = import.meta.env.DEV ? 'http://localhost:3030/iremus' : 'https://data-iremus.huma-num.fr/sparql'
+
+const toNumber = binding => Number(binding?.value ?? 0)
 
 export const sparql = createApi({
   reducerPath: 'sparql',
@@ -118,14 +122,13 @@ export const sparql = createApi({
         method: 'POST',
         body: new URLSearchParams({ query: getAnnotationCounts(projectIri) }),
       }),
-      transformResponse: ({
-        results: {
-          bindings: [{ rootAnnotationsCount, subAnnotationsCount }],
-        },
-      }) => ({
-        rootAnnotationsCount: Number(rootAnnotationsCount.value),
-        subAnnotationsCount: Number(subAnnotationsCount.value),
-      }),
+      transformResponse: response => {
+        const [binding = {}] = response?.results?.bindings ?? []
+        return {
+          rootAnnotationsCount: toNumber(binding.rootAnnotationsCount),
+          subAnnotationsCount: toNumber(binding.subAnnotationsCount),
+        }
+      },
     }),
     getGlobalAnnotationCounts: builder.query({
       query: () => ({
@@ -148,15 +151,14 @@ export const sparql = createApi({
         method: 'POST',
         body: new URLSearchParams({ query: getProjectStats(projectIri) }),
       }),
-      transformResponse: ({
-        results: {
-          bindings: [{ annotations, comments, concepts }],
-        },
-      }) => ({
-        annotations: Number(annotations.value),
-        comments: Number(comments.value),
-        concepts: Number(concepts.value),
-      }),
+      transformResponse: response => {
+        const [binding = {}] = response?.results?.bindings ?? []
+        return {
+          annotations: toNumber(binding.annotations),
+          comments: toNumber(binding.comments),
+          concepts: toNumber(binding.concepts),
+        }
+      },
     }),
     getConceptUsageStats: builder.query({
       query: projectIri => ({
@@ -164,10 +166,41 @@ export const sparql = createApi({
         body: new URLSearchParams({ query: getConceptUsageStats(projectIri) }),
       }),
       transformResponse: response =>
-        response.results.bindings.map(({ conceptIRI, count }) => ({
+        (response?.results?.bindings ?? []).map(({ conceptIRI, count }) => ({
           conceptIRI: conceptIRI.value,
-          count: Number(count.value),
+          count: toNumber(count),
         })),
+    }),
+    getContributorStats: builder.query({
+      query: projectIri => ({
+        method: 'POST',
+        body: new URLSearchParams({ query: getContributorStats(projectIri) }),
+      }),
+      transformResponse: response =>
+        (response?.results?.bindings ?? [])
+          .map(({ contributor, selections, comments, concepts, total }) => ({
+            contributor: contributor.value,
+            selections: toNumber(selections),
+            comments: toNumber(comments),
+            concepts: toNumber(concepts),
+            total: toNumber(total),
+          }))
+          .filter(row => row.total > 0),
+    }),
+    getEntityUsageStats: builder.query({
+      query: projectIri => ({
+        method: 'POST',
+        body: new URLSearchParams({ query: getEntityUsageStats(projectIri) }),
+      }),
+      transformResponse: response =>
+        (response?.results?.bindings ?? [])
+          .map(({ entity, concepts, comments, total }) => ({
+            entity: entity.value,
+            concepts: toNumber(concepts),
+            comments: toNumber(comments),
+            total: toNumber(total),
+          }))
+          .filter(row => row.total > 0),
     }),
     getFlatAnnotations: builder.query({
       query: projectIri => ({
@@ -274,4 +307,6 @@ export const {
   useGetProjectStatsQuery,
   useGetSharedProjectsQuery,
   useGetConceptUsageStatsQuery,
+  useGetContributorStatsQuery,
+  useGetEntityUsageStatsQuery,
 } = sparql

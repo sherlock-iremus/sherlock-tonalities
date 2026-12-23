@@ -26,53 +26,77 @@ WHERE {
 }
 `
 
+// Aggregate in one pass over the project's assignments instead of scanning it once per metric.
 export const getProjectStats = projectIri => `
 PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
 
-SELECT ?annotations ?comments ?concepts
+SELECT
+  (SUM(IF(?type = crm:P67_refers_to, 1, 0)) AS ?annotations)
+  (SUM(IF(?type = crm:P2_has_type && isLiteral(?value), 1, 0)) AS ?comments)
+  (SUM(IF(?type = crm:P2_has_type && isIRI(?value), 1, 0)) AS ?concepts)
 FROM <http://data-iremus.huma-num.fr/graph/tonalities-contributions>
 WHERE {
- {
-    SELECT (COUNT(*) AS ?annotations)
-    WHERE {
-      <${projectIri}> crm:P9_consists_of ?annotation.
-      ?annotation crm:P177_assigned_property_of_type crm:P67_refers_to.
-    }
-  }
-  {
-    SELECT (COUNT(*) AS ?comments)
-    WHERE {
-      <${projectIri}> crm:P9_consists_of ?comment .
-      ?comment crm:P177_assigned_property_of_type crm:P2_has_type .
-      ?comment crm:P141_assigned ?value .
-      FILTER(isLiteral(?value))
-    }
-  }
-  {
-    SELECT (COUNT(*) AS ?concepts)
-    WHERE {
-      <${projectIri}> crm:P9_consists_of ?concept .
-      ?concept crm:P177_assigned_property_of_type crm:P2_has_type .
-      ?concept crm:P141_assigned ?value .
-      FILTER(isIRI(?value))
-    }
-  }
+  <${projectIri}> crm:P9_consists_of ?assignment .
+  ?assignment crm:P177_assigned_property_of_type ?type .
+  OPTIONAL { ?assignment crm:P141_assigned ?value . }
 }
 `
 
+// Grouped per concept IRI, then attributed to models client-side from the shared models catalogue.
 export const getConceptUsageStats = projectIri => `
 PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
 
-SELECT ?conceptIRI (COUNT(*) AS ?count)
+SELECT ?conceptIRI (COUNT(DISTINCT ?assignment) AS ?count)
 FROM <http://data-iremus.huma-num.fr/graph/tonalities-contributions>
 WHERE {
-  <${projectIri}> crm:P9_consists_of ?concept .
-  ?concept crm:P177_assigned_property_of_type crm:P2_has_type .
-  ?concept crm:P141_assigned ?conceptIRI .
+  <${projectIri}> crm:P9_consists_of ?assignment .
+  ?assignment crm:P177_assigned_property_of_type crm:P2_has_type ;
+              crm:P141_assigned ?conceptIRI .
   FILTER(isIRI(?conceptIRI))
 }
 GROUP BY ?conceptIRI
-ORDER BY DESC(?count)
+ORDER BY DESC(?count) ?conceptIRI
+`
+
+// Returns only the chart's top rows; grouping and limiting happen in the triplestore.
+export const getContributorStats = (projectIri, limit = 6) => `
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+
+SELECT ?contributor
+  (SUM(IF(?type = crm:P67_refers_to, 1, 0)) AS ?selections)
+  (SUM(IF(?type = crm:P2_has_type && isLiteral(?value), 1, 0)) AS ?comments)
+  (SUM(IF(?type = crm:P2_has_type && isIRI(?value), 1, 0)) AS ?concepts)
+  (SUM(IF(?type = crm:P67_refers_to || ?type = crm:P2_has_type, 1, 0)) AS ?total)
+FROM <http://data-iremus.huma-num.fr/graph/tonalities-contributions>
+WHERE {
+  <${projectIri}> crm:P9_consists_of ?assignment .
+  ?assignment crm:P177_assigned_property_of_type ?type ;
+              dcterms:creator ?contributor .
+  OPTIONAL { ?assignment crm:P141_assigned ?value . }
+}
+GROUP BY ?contributor
+ORDER BY DESC(?total) ?contributor
+LIMIT ${Math.min(Math.max(Number(limit) || 6, 1), 50)}
+`
+
+export const getEntityUsageStats = (projectIri, limit = 6) => `
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+
+SELECT ?entity
+  (SUM(IF(isIRI(?value), 1, 0)) AS ?concepts)
+  (SUM(IF(isLiteral(?value), 1, 0)) AS ?comments)
+  (COUNT(DISTINCT ?assignment) AS ?total)
+FROM <http://data-iremus.huma-num.fr/graph/tonalities-contributions>
+WHERE {
+  <${projectIri}> crm:P9_consists_of ?assignment .
+  ?assignment crm:P177_assigned_property_of_type crm:P2_has_type ;
+              crm:P140_assigned_attribute_to ?entity ;
+              crm:P141_assigned ?value .
+}
+GROUP BY ?entity
+ORDER BY DESC(?total) ?entity
+LIMIT ${Math.min(Math.max(Number(limit) || 6, 1), 50)}
 `
 
 export const getAnnotationCounts = projectIri => `
