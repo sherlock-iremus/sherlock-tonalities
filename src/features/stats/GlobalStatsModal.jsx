@@ -1,13 +1,6 @@
-import {
-  BookmarkBorder,
-  ChatBubbleOutline,
-  FolderOutlined,
-  LabelOutlined,
-  PeopleOutline,
-} from '@mui/icons-material'
+import { BookmarkBorder, ChatBubbleOutline, FolderOutlined, LabelOutlined, PeopleOutline } from '@mui/icons-material'
 import {
   Alert,
-  Box,
   Button,
   Card,
   CardContent,
@@ -18,6 +11,10 @@ import {
   DialogContent,
   DialogTitle,
   LinearProgress,
+  List,
+  ListItem,
+  ListItemIcon,
+  ListItemText,
   Stack,
   Typography,
   useMediaQuery,
@@ -27,81 +24,45 @@ import { BarChart } from '@mui/x-charts/BarChart'
 import { useGetGlobalStatsQuery } from '../../services/sparql'
 import { CONTRIBUTION_COLORS, formatCount } from './statsUtils'
 
-const MetricCard = ({ icon: Icon, label, value, color }) => (
-  <Card elevation={1} sx={{ borderRadius: 3, height: '100%' }}>
-    <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
-      <Stack direction="row" spacing={1.25} alignItems="center">
-        <Box
-          sx={{
-            alignItems: 'center',
-            bgcolor: `${color}18`,
-            borderRadius: 2,
-            color,
-            display: 'flex',
-            flexShrink: 0,
-            height: 36,
-            justifyContent: 'center',
-            width: 36,
-          }}
-        >
-          <Icon fontSize="small" />
-        </Box>
-        <Box minWidth={0}>
-          <Typography variant="h5" component="p" fontWeight={700} lineHeight={1.1}>
-            {formatCount(value)}
-          </Typography>
-          <Typography variant="caption" color="text.secondary" display="block" lineHeight={1.3}>
-            {label}
-          </Typography>
-        </Box>
-      </Stack>
-    </CardContent>
-  </Card>
-)
-
 export const GlobalStatsModal = ({ isOpen, onClose }) => {
   const theme = useTheme()
   const isCompact = useMediaQuery(theme.breakpoints.down('sm'))
+  const isBelowWide = useMediaQuery(theme.breakpoints.down('lg'))
   const { data, isLoading, isFetching, isError, refetch } = useGetGlobalStatsQuery(undefined, {
     skip: !isOpen,
   })
 
-  const metricCards = data
+  const summaryRows = data
     ? [
         {
           key: 'projects',
           label: 'Analytical projects',
           value: data.projects,
           icon: FolderOutlined,
-          color: '#607d8b',
         },
         {
           key: 'annotations',
           label: 'Annotations',
           value: data.annotations,
           icon: BookmarkBorder,
-          color: CONTRIBUTION_COLORS.selections,
         },
         {
           key: 'contributors',
           label: 'Contributors',
           value: data.contributors,
           icon: PeopleOutline,
-          color: '#7b1fa2',
         },
         {
           key: 'comments',
           label: 'Analytical comments',
           value: data.comments,
           icon: ChatBubbleOutline,
-          color: CONTRIBUTION_COLORS.comments,
         },
         {
           key: 'concepts',
           label: 'Concept tag occurrences',
           value: data.concepts,
           icon: LabelOutlined,
-          color: CONTRIBUTION_COLORS.concepts,
         },
       ]
     : []
@@ -115,9 +76,9 @@ export const GlobalStatsModal = ({ isOpen, onClose }) => {
     : []
 
   return (
-    <Dialog open={isOpen} onClose={onClose} maxWidth="md" fullWidth sx={{ '& .MuiPaper-root': { borderRadius: 3 } }}>
+    <Dialog open={isOpen} onClose={onClose} maxWidth="lg" fullWidth sx={{ '& .MuiPaper-root': { borderRadius: 3 } }}>
       <DialogTitle>Tonalities contributions</DialogTitle>
-      <DialogContent sx={{ bgcolor: 'secondary.light' }}>
+      <DialogContent>
         {isLoading ? (
           <Stack alignItems="center" justifyContent="center" spacing={1.5} py={8}>
             <CircularProgress size={28} />
@@ -145,27 +106,44 @@ export const GlobalStatsModal = ({ isOpen, onClose }) => {
                 Showing the last loaded statistics while the server is unavailable.
               </Alert>
             )}
-            <Stack spacing={2}>
-              <Box
+            <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems="stretch">
+              <Card
+                elevation={1}
                 sx={{
-                  display: 'grid',
-                  gap: 1.5,
-                  gridTemplateColumns: {
-                    xs: '1fr',
-                    sm: 'repeat(2, minmax(0, 1fr))',
-                    md: 'repeat(5, minmax(0, 1fr))',
-                  },
+                  bgcolor: 'secondary.light',
+                  borderRadius: 3,
+                  flex: { md: '0 0 300px', lg: '0 0 340px' },
+                  height: { md: 'auto' },
                 }}
               >
-                {metricCards.map(card => (
-                  <MetricCard key={card.key} {...card} />
-                ))}
-              </Box>
-
-              <Card elevation={1} sx={{ borderRadius: 3 }}>
                 <CardHeader
                   disableTypography
-                  title={<Typography variant="subtitle1">Contribution content</Typography>}
+                  title={<Typography variant="subtitle1">Global summary</Typography>}
+                  subheader={
+                    <Typography variant="body2" color="text.secondary">
+                      Activity across all analytical projects.
+                    </Typography>
+                  }
+                />
+                <CardContent sx={{ pt: 0 }}>
+                  <List dense disablePadding>
+                    {summaryRows.map(({ key, label, value, icon: Icon }, index) => (
+                      <ListItem key={key} disableGutters divider={index < summaryRows.length - 1}>
+                        <ListItemIcon>
+                          <Icon />
+                        </ListItemIcon>
+                        <ListItemText primary={label} />
+                        <Typography variant="subtitle2">{formatCount(value)}</Typography>
+                      </ListItem>
+                    ))}
+                  </List>
+                </CardContent>
+              </Card>
+
+              <Card elevation={1} sx={{ borderRadius: 3, flex: 1, minWidth: 0, bgcolor: 'secondary.light' }}>
+                <CardHeader
+                  disableTypography
+                  title={<Typography variant="subtitle1">Global contribution content</Typography>}
                   subheader={
                     <Typography variant="body2" color="text.secondary">
                       Recorded occurrences across all analytical projects.
@@ -176,8 +154,9 @@ export const GlobalStatsModal = ({ isOpen, onClose }) => {
                   <Stack alignItems="center">
                     <BarChart
                       layout="horizontal"
+                      borderRadius={10}
                       height={188}
-                      width={isCompact ? 290 : 680}
+                      width={isCompact ? 200 : isBelowWide ? 400 : 620}
                       dataset={contentRows}
                       series={[
                         {
@@ -206,16 +185,12 @@ export const GlobalStatsModal = ({ isOpen, onClose }) => {
                       hideLegend
                       margin={{ top: 4, bottom: 4, left: 4, right: isCompact ? 48 : 64 }}
                       grid={{ vertical: false, horizontal: false }}
-                      borderRadius={4}
                       slotProps={{
                         tooltip: { trigger: 'item' },
                         barLabel: { style: { fill: theme.palette.text.secondary, fontSize: 11 } },
                       }}
                     />
                   </Stack>
-                  <Typography variant="caption" color="text.secondary" display="block" textAlign="center" mt={1}>
-                    Per-concept frequency breakdowns are not available in this global view yet.
-                  </Typography>
                 </CardContent>
               </Card>
             </Stack>
