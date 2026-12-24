@@ -80,7 +80,7 @@ const EmptyChart = ({ message }) => (
 )
 
 const ChartCard = ({ title, subtitle, action, children }) => (
-  <Card elevation={1} sx={{ borderRadius: 3, height: '100%' }}>
+  <Card elevation={1} sx={{ borderRadius: 3, height: '100%', bgcolor: 'secondary.light' }}>
     <CardHeader
       disableTypography
       title={<Typography variant="subtitle1">{title}</Typography>}
@@ -344,7 +344,7 @@ export const StatsModal = ({ isOpen, onClose, projectIri, scoreTitle }) => {
         {scoreTitle ? `Analytical project · ${scoreTitle}` : 'Project statistics and annotations'}
       </DialogTitle>
 
-      <DialogContent sx={{ bgcolor: 'secondary.light' }}>
+      <DialogContent>
         {isInitialLoading ? (
           <Stack alignItems="center" justifyContent="center" spacing={1.5} p={8}>
             <CircularProgress size={30} />

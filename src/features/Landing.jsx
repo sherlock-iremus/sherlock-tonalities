@@ -14,13 +14,13 @@ import {
   Typography,
 } from '@mui/material'
 import PolifoniaLogo from '../assets/polifonia.svg'
-import GitHubIcon from '@mui/icons-material/GitHub'
 import {
   Add,
   AddCircle,
   ChevronRight,
   Feedback,
   FolderShared,
+  GitHub,
   Help,
   Language,
   LibraryMusic,
@@ -252,7 +252,7 @@ export const Landing = () => {
         </Tooltip>
         <Tooltip title="Source code">
           <IconButton href="https://github.com/sherlock-iremus/sherlock-tonalities">
-            <GitHubIcon />
+            <GitHub />
           </IconButton>
         </Tooltip>
         <Tooltip title="Report a bug">
