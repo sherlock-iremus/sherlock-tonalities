@@ -38,6 +38,26 @@ import { GlobalStatsModal } from './stats/GlobalStatsModal'
 import { VirtualizedList } from './score/VirtualizedList'
 import { SharedProjects } from './SharedProjects'
 
+const remoteScoresUrl =
+  'https://gitlab.huma-num.fr/api/v4/projects/3940/jobs/artifacts/main/raw/public/scores.json?job=scores'
+const cachedScoresUrl = `${import.meta.env.BASE_URL}scores.json`
+
+const fetchScores = async () => {
+  for (const url of [remoteScoresUrl, cachedScoresUrl]) {
+    try {
+      const response = await fetch(url)
+      if (!response.ok) continue
+
+      const scores = await response.json()
+      if (Array.isArray(scores)) return scores
+    } catch {
+      // Try the next source when a request fails or returns invalid JSON.
+    }
+  }
+
+  throw new Error('Unable to load scores from GitLab or the local cache')
+}
+
 export const Landing = () => {
   const [scores, setScores] = useState([])
   const [isOpen, setIsOpen] = useState(false)
@@ -52,15 +72,6 @@ export const Landing = () => {
 
   const isScoreSelected = selectedScoreId && !isRecentOpen
   const selectedScore = useMemo(() => scores.find(e => e.meiUrl === selectedScoreId), [scores, selectedScoreId])
-
-  const fetchScores = async () =>
-    setScores(
-      await (
-        await fetch(
-          'https://gitlab.huma-num.fr/api/v4/projects/3940/jobs/artifacts/main/raw/public/scores.json?job=scores'
-        )
-      ).json()
-    )
 
   const selectScore = scoreId => {
     setSelectedScoreId(scoreId)
@@ -81,7 +92,17 @@ export const Landing = () => {
   }
 
   useEffect(() => {
+    let isActive = true
+
     fetchScores()
+      .then(scores => {
+        if (isActive) setScores(scores)
+      })
+      .catch(error => console.error(error))
+
+    return () => {
+      isActive = false
+    }
   }, [])
 
   return (

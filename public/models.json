@@ -1,0 +1,543 @@
+[
+  {
+    "baseIri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences",
+    "name": "LullyCadences",
+    "filename": "Cadences_17.json",
+    "data": [
+      {
+        "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Cadence",
+        "subClasses": [
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/ImperfectCadence" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/PhyrgianCadence" }
+        ]
+      },
+      {
+        "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Elaboration",
+        "subClasses": [
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Anticipation_3" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Anticipation_5" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Anticipation_8" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Diminution" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/EscapeNote_6" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Substitution_2" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Substitution_3" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Substitution_4" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Substitution_5" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Substitution_6" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Substitution_7" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Suspension_8-7" }
+        ]
+      },
+      {
+        "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Formula",
+        "subClasses": [
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Alto" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Bass" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Soprano" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Tenor" }
+        ]
+      },
+      {
+        "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/MelodicDegree",
+        "subClasses": [
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/1" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/2" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/3" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/4" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/5" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/6" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/7" }
+        ]
+      },
+      {
+        "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Part",
+        "subClasses": [
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Basse" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Dessus" }
+        ]
+      },
+      {
+        "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Position",
+        "subClasses": [
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/AnteAntePenultima" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/AntePenultima" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Penultima" },
+          { "iri": "https://data-iremus.huma-num.fr/tonalities/ontologies/lullyCadences/Ultima" }
+        ]
+      }
+    ]
+  },
+  {
+    "baseIri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/",
+    "name": "Zarlino",
+    "filename": "Zarlino.json",
+    "data": [
+      {
+        "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/Ambitus",
+        "subClasses": [
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/AuthenticAmbitus" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/DiminishedAmbitus" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/ExpandedAmbitus" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/PlagalAmbitus" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/RegularAmbitus" }
+        ]
+      },
+      {
+        "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/Cadence",
+        "subClasses": [
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/IrregularCadence" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/RegularCadence" }
+        ]
+      },
+      {
+        "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/DiatonicSystem",
+        "subClasses": [
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/Transposed" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/Untransposed" }
+        ]
+      },
+      { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/Finalis" },
+      {
+        "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/Mode",
+        "subClasses": [
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/AModeAuthenticPolyphonicA" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/AModeAuthenticPolyphonicALowerOctave" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/AModeAuthenticPolyphonicD" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/AModePlagalPolyphonicA" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/AModePlagalPolyphonicD" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/CModeAuthenticPolyphonicC" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/CModeAuthenticPolyphonicCUpperOctave" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/CModeAuthenticPolyphonicF" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/CModePlagalPolyphonicC" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/CModePlagalPolyphonicF" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/DModeAuthenticPolyphonicC" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/DModeAuthenticPolyphonicD" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/DModeAuthenticPolyphonicG" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/DModePlagalPolyphonicD" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/DModePlagalPolyphonicG" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/EModeAuthenticPolyphonicA" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/EModeAuthenticPolyphonicE" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/EModePlagalPolyphonicA" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/EModePlagalPolyphonicE" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/FModeAuthenticPolyphonicBb" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/FModeAuthenticPolyphonicF" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/FModePlagalPolyphonicBb" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/FModePlagalPolyphonicF" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/GModeAuthenticPolyphonicC" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/GModeAuthenticPolyphonicG" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/GModePlagalPolyphonicC" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/GModePlagalPolyphonicG" }
+        ]
+      },
+      { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/Part" },
+      {
+        "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/PartType",
+        "subClasses": [
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/Altus" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/Bassus" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/Cantus" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/Tenor" }
+        ]
+      },
+      { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/TargetNote" },
+      {
+        "iri": "https://w3id.org/polifonia/ontology/music-projection/Clef",
+        "subClasses": [
+          { "iri": "https://w3id.org/polifonia/ontology/music-projection/C1" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-projection/C2" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-projection/C3" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-projection/C4" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-projection/F2" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-projection/F3" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-projection/F4" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-projection/F5" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-projection/G2" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-projection/G3" }
+        ]
+      },
+      {
+        "iri": "https://w3id.org/polifonia/ontology/music-projection/Key",
+        "subClasses": [
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/1_Flat" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/zarlino/2_Flat" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-projection/Natural" }
+        ]
+      }
+    ]
+  },
+  {
+    "baseIri": "https://w3id.org/polifonia/ontology/modal-tonal/Fugue",
+    "name": "Fugue",
+    "filename": "Fugue.json",
+    "data": [
+      {
+        "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Fugue#Counterpuntal_treatment",
+        "subClasses": [
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Fugue#Augmentation" },
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Fugue#Diminution" },
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Fugue#Inversion" },
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Fugue#Retrograde" }
+        ]
+      },
+      {
+        "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Fugue#Fugue",
+        "subClasses": [
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Fugue#CounterFugue" },
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Fugue#DoubleFugue" },
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Fugue#PermutationFugue" },
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Fugue#QuadrupleFugue" },
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Fugue#SimpleFugue" },
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Fugue#TripleFugue" }
+        ]
+      },
+      {
+        "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Fugue#Sections",
+        "subClasses": [
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Fugue#Coda" },
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Fugue#CounterExposition" },
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Fugue#Episode" },
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Fugue#Exposition" },
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Fugue#Stretto" }
+        ]
+      },
+      {
+        "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Fugue#ThematicMaterial",
+        "subClasses": [
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Fugue#Answer" },
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Fugue#Countersubject" },
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Fugue#Subject" }
+        ]
+      }
+    ]
+  },
+  {
+    "baseIri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice",
+    "name": "ChordsCommonPractice",
+    "filename": "ChordsCommonPractice.json",
+    "description": "This ontologies can be applied for labelling chords in common practice harmony (ca. 1630-1900)",
+    "data": [
+      { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/Chord" },
+      {
+        "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/Inversion",
+        "subClasses": [
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/FirstInversion" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/RootPosition" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/SecondInversion" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/ThirdInversion" }
+        ],
+        "isDisabled": true
+      },
+      {
+        "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/Morphology",
+        "subClasses": [
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/AugmentedSeventhChord" },
+          {
+            "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/AugmentedSixthChord",
+            "subClasses": [
+              { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/FrenchAugmentedSixth" },
+              { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/GermanAugmentedSixth" },
+              { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/ItalienAugmentedSixth" }
+            ]
+          },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/DiminishedSeventhChord" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/DiminishedTriad" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/DominantSeventhChord" },
+          {
+            "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/HalfDiminishedSeventhChord"
+          },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/MajorSeventhChord" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/MajorSixthChord" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/MajorTriad" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/MinorMajorSeventhChord" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/MinorSeventhChord" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/MinorSixthChord" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/MinorTriad" }
+        ],
+        "isDisabled": true
+      },
+      {
+        "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/NonChordNote",
+        "subClasses": [
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/Anticipation" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/EscapeNote" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/NeighborNote" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/PassingNote" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/PedalPoint" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/Suspension" }
+        ]
+      },
+      {
+        "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/RomanNumeral",
+        "subClasses": [
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/I" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/II" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/III" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/IV" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/V" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/VI" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/VII" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/bII" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/bVI" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/bVII" }
+        ],
+        "isDisabled": true
+      },
+      {
+        "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/Root",
+        "subClasses": [
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/A" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/A+" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/A-" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/B" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/B+" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/B-" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/C" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/C+" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/C-" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/D" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/D+" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/D-" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/E" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/E+" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/E-" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/F" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/F+" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/F-" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/G" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/G+" },
+          { "iri": "https://w3id.org/polifonia/ontology/music-analysis/chordsCommonPractice/G-" }
+        ],
+        "isDisabled": true
+      }
+    ]
+  },
+  {
+    "baseIri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic",
+    "name": "Mangani Sabaino TextMusic",
+    "filename": "Mangani-Sabaino_TextMusic.owl",
+    "description": "Annotation model with concepts requested by Marco Mangani and Daniele Sabaino to annotate text-music relationships",
+    "data": [
+      {
+        "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/MusicAnalysis",
+        "subClasses": [
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/Cadence" },
+          {
+            "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/CadenceStructure",
+            "subClasses": [
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/Aaron" },
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/Vicentino" },
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/Zarlino" }
+            ]
+          },
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/CadentialDegree" },
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/EvadedCadence" },
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/Exordium" },
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/ModalAttribution" },
+          {
+            "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/ReachedSonorityInCadence"
+          },
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/SyncopatedDissonance" },
+          {
+            "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/TenorAmbitus",
+            "subClasses": [
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/Authentic" },
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/Plagal" }
+            ]
+          },
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/TonalType" }
+        ]
+      },
+      {
+        "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/TextAnalysis",
+        "subClasses": [
+          {
+            "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/PoeticConcepts",
+            "subClasses": [
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/AccentedSyllable" },
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/Ballata" },
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/Canzone" },
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/Hemistich" },
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/Hendecasyllable" },
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/Line" },
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/OttavaRima" },
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/PoeticMadrigal" },
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/Septenary" },
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/Sonnet" },
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/UnaccentedSyllable" },
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/Verse" }
+            ]
+          },
+          {
+            "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/Semantics",
+            "subClasses": [
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/NegativeConcept" },
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/NeutralConcept" },
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/PostiveConcept" }
+            ]
+          },
+          {
+            "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/TextMusic",
+            "subClasses": [
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/EndOfClause" },
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/EndOfHemistich" },
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/EndOfLine" },
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/EndOfPhrase" },
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/EndOfSentence" },
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/EndOfVerse" },
+              { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/EndOfWord" },
+              {
+                "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/ResolvedTextualMismatch"
+              },
+              {
+                "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Mangani-Sabaino_TextMusic/UnresolvedTextualMismatch"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "baseIri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023",
+    "name": "Cadences FilaberGuillotelGurrieri 2023",
+    "filename": "Cadences_FilaberGuillotelGurrieri_2023.json",
+    "description": "This model defines the annotation classes used in Tonalities to analyse cadences in 15th and 16th century polyphony.",
+    "data": [
+      {
+        "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Cadence",
+        "subClasses": [
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Formalis" },
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Simplex" }
+        ]
+      },
+      {
+        "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/LineFunction",
+        "subClasses": [
+          {
+            "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Continuation"
+          },
+          {
+            "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Interruption"
+          },
+          {
+            "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Reinforcement"
+          }
+        ],
+        "isDisabled": true
+      },
+      {
+        "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/MelodicLine",
+        "subClasses": [
+          {
+            "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Altizans",
+            "subClasses": [
+              {
+                "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Altizans_A"
+              },
+              {
+                "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Altizans_a"
+              }
+            ]
+          },
+          {
+            "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Bassizans",
+            "subClasses": [
+              {
+                "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Bassizans_B"
+              },
+              {
+                "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Bassizans_P"
+              },
+              {
+                "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Bassizans_b"
+              }
+            ]
+          },
+          {
+            "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Cantizans",
+            "subClasses": [
+              {
+                "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Cantizans_C"
+              },
+              {
+                "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Cantizans_c"
+              },
+              {
+                "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Cantizans_ç"
+              }
+            ]
+          },
+          {
+            "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Contratenorizans",
+            "subClasses": [
+              {
+                "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Contratenorizans_L"
+              },
+              {
+                "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Contratenorizans_P"
+              }
+            ]
+          },
+          {
+            "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Tenorizans",
+            "subClasses": [
+              {
+                "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Tenorizans_T"
+              },
+              {
+                "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Tenorizans_t"
+              }
+            ]
+          }
+        ],
+        "isDisabled": true
+      },
+      {
+        "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/StepNote",
+        "subClasses": [
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/MainNote" },
+          {
+            "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/SecundaryNote"
+          }
+        ],
+        "isDisabled": true
+      },
+      {
+        "iri": "https://w3id.org/polifonia/ontology/modal-tonal/josquin#Step",
+        "subClasses": [
+          {
+            "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Antepenultima"
+          },
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Penultima" },
+          { "iri": "https://w3id.org/polifonia/ontology/modal-tonal/Cadences_FilaberGuillotelGurrieri_2023/Ultima" }
+        ],
+        "isDisabled": true
+      }
+    ]
+  },
+  {
+    "baseIri": "https://w3id.org/polifonia/ontology/music-analysis/interpretation",
+    "name": "Interpretation",
+    "filename": "Interpretation.owl",
+    "data": [
+      { "iri": "https://w3id.org/polifonia/ontology/music-analysis/interpretation/Articulation" },
+      { "iri": "https://w3id.org/polifonia/ontology/music-analysis/interpretation/Attack" },
+      { "iri": "https://w3id.org/polifonia/ontology/music-analysis/interpretation/Balance" },
+      { "iri": "https://w3id.org/polifonia/ontology/music-analysis/interpretation/Caesura" },
+      { "iri": "https://w3id.org/polifonia/ontology/music-analysis/interpretation/Context" },
+      { "iri": "https://w3id.org/polifonia/ontology/music-analysis/interpretation/Dissonance" },
+      { "iri": "https://w3id.org/polifonia/ontology/music-analysis/interpretation/Duration" },
+      { "iri": "https://w3id.org/polifonia/ontology/music-analysis/interpretation/Dynamics" },
+      { "iri": "https://w3id.org/polifonia/ontology/music-analysis/interpretation/Figures" },
+      { "iri": "https://w3id.org/polifonia/ontology/music-analysis/interpretation/Intonation" },
+      { "iri": "https://w3id.org/polifonia/ontology/music-analysis/interpretation/Meter" },
+      { "iri": "https://w3id.org/polifonia/ontology/music-analysis/interpretation/Phrasing" },
+      { "iri": "https://w3id.org/polifonia/ontology/music-analysis/interpretation/Recording" },
+      { "iri": "https://w3id.org/polifonia/ontology/music-analysis/interpretation/Rhythm" },
+      { "iri": "https://w3id.org/polifonia/ontology/music-analysis/interpretation/SoundRecording" },
+      { "iri": "https://w3id.org/polifonia/ontology/music-analysis/interpretation/Tempo" },
+      { "iri": "https://w3id.org/polifonia/ontology/music-analysis/interpretation/Text" },
+      { "iri": "https://w3id.org/polifonia/ontology/music-analysis/interpretation/Timbre" }
+    ]
+  }
+]
