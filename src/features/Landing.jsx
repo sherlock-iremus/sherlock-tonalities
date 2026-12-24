@@ -27,7 +27,7 @@ import {
   QueryStats,
 } from '@mui/icons-material'
 import { AccountMenu } from './AccountMenu'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Intro } from './Intro'
 import { useGetUserIdQuery } from '../services/service'
 import { Projects } from './Projects'
@@ -42,7 +42,6 @@ export const Landing = () => {
   const [scores, setScores] = useState([])
   const [isOpen, setIsOpen] = useState(false)
   const [selectedScoreId, setSelectedScoreId] = useState('')
-  const [selectedScore, setSelectedScore] = useState(null)
   const [filter, setFilter] = useState('')
   const [selectedComposers, setSelectedComposers] = useState([])
   const { data: userId } = useGetUserIdQuery()
@@ -52,6 +51,7 @@ export const Landing = () => {
   const [isStatsOpen, setIsStatsOpen] = useState(false)
 
   const isScoreSelected = selectedScoreId && !isRecentOpen
+  const selectedScore = useMemo(() => scores.find(e => e.meiUrl === selectedScoreId), [scores, selectedScoreId])
 
   const fetchScores = async () =>
     setScores(
@@ -83,10 +83,6 @@ export const Landing = () => {
   useEffect(() => {
     fetchScores()
   }, [])
-
-  useEffect(() => {
-    setSelectedScore(scores.find(e => e.meiUrl === selectedScoreId))
-  }, [selectedScoreId])
 
   return (
     <Stack height="100vh" justifyContent="space-between" alignItems="center" bgcolor="secondary.light">
