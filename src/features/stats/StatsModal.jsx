@@ -522,7 +522,7 @@ export const StatsModal = ({ isOpen, onClose, projectIri, scoreTitle }) => {
                             hideLegend
                             margin={{ top: 4, bottom: 4, left: 4, right: isCompact ? 30 : 42 }}
                             grid={{ vertical: false, horizontal: false }}
-                            borderRadius={4}
+                            borderRadius={10}
                             slotProps={{
                               tooltip: { trigger: 'axis' },
                               barLabel: { style: { fill: theme.palette.text.secondary, fontSize: 11 } },
@@ -637,7 +637,7 @@ export const StatsModal = ({ isOpen, onClose, projectIri, scoreTitle }) => {
                             hideLegend
                             margin={{ top: 4, bottom: 4, left: 4, right: 16 }}
                             grid={{ vertical: false, horizontal: false }}
-                            borderRadius={4}
+                            borderRadius={10}
                             slotProps={{ tooltip: { trigger: 'axis' } }}
                           />
                         </>
